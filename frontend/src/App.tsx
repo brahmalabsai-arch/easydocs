@@ -1,29 +1,37 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense } from 'react'
+import type { ReactNode } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
+import { useAuth } from './hooks/useAuth'
+import DocsListPage from './pages/DocsListPage'
+import LoginPage from './pages/LoginPage'
+import NotFoundPage from './pages/NotFoundPage'
 
-type Health = 'checking' | 'ok' | 'down'
+// Tiptap/ProseMirror is most of the bundle: only load it when a document is opened.
+const EditorPage = lazy(() => import('./pages/EditorPage'))
+
+function Spinner() {
+  return (
+    <div className="flex min-h-full items-center justify-center">
+      <span className="h-6 w-6 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600" aria-label="Loading" />
+    </div>
+  )
+}
+
+function RequireAuth({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth()
+  const location = useLocation()
+  if (loading) return <Spinner />
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  return <Suspense fallback={<Spinner />}>{children}</Suspense>
+}
 
 export default function App() {
-  const [health, setHealth] = useState<Health>('checking')
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((r) => setHealth(r.ok ? 'ok' : 'down'))
-      .catch(() => setHealth('down'))
-  }, [])
-
-  const dot =
-    health === 'ok' ? 'bg-emerald-500' : health === 'down' ? 'bg-rose-500' : 'bg-amber-400'
-
   return (
-    <main className="flex h-full items-center justify-center">
-      <div className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-semibold">EasyDocs</h1>
-        <p className="mt-1 text-sm text-slate-500">Skeleton build — features land in the next phases.</p>
-        <p className="mt-4 flex items-center gap-2 text-sm">
-          <span className={`inline-block h-2.5 w-2.5 rounded-full ${dot}`} />
-          API: <code className="font-mono">{health}</code>
-        </p>
-      </div>
-    </main>
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/" element={<RequireAuth><DocsListPage /></RequireAuth>} />
+      <Route path="/documents/:id" element={<RequireAuth><EditorPage /></RequireAuth>} />
+      <Route path="*" element={<RequireAuth><NotFoundPage /></RequireAuth>} />
+    </Routes>
   )
 }

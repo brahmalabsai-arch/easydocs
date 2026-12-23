@@ -10,3 +10,22 @@ body,
 body {
   @apply bg-slate-50 text-slate-900 antialiased;
 }
+
+/* ---- Tiptap editor ---- */
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--color-slate-400);
+}
+
+/* Tighter list items: Tiptap wraps each <li> body in a <p>. */
+.tiptap li > p {
+  margin-top: 0.25em;
+  margin-bottom: 0.25em;
+}
+
+.tiptap a {
+  color: var(--color-blue-700);
+}
