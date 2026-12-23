@@ -2,7 +2,7 @@
 
 | Item | Location |
 |---|---|
-| **Live app** | <LIVE_URL> (free tier: first load may take ~50 s; `/api/health` wakes it) |
+| **Live app** | https://easydocs-luvk.onrender.com (free tier: first load may take ~50 s; `/api/health` wakes it) |
 | **Source code** | `easydocs-source.zip` in this folder, and https://github.com/brahmalabsai-arch/easydocs |
 | **Demo video** (3–5 min) | Link in `VIDEO_URL.txt` |
 | **Demo login** | No passwords: pick **Alice**, **Bob** or **Carol** on the sign-in screen (see README) |

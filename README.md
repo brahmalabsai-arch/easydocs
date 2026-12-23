@@ -2,11 +2,11 @@
 
 A lightweight, Google-Docs-style document editor: create and format documents, import existing files, and share them with teammates as **viewer** or **editor**, with access enforced on the server.
 
-- **Live app:** <LIVE_URL>
+- **Live app:** https://easydocs-luvk.onrender.com
 - **Demo video (3–5 min):** see [`VIDEO_URL.txt`](VIDEO_URL.txt)
 - **Design notes:** [`ARCHITECTURE.md`](ARCHITECTURE.md) · **AI usage:** [`AI_WORKFLOW.md`](AI_WORKFLOW.md) · **Edge cases:** [`docs/EDGE_CASE_REVIEW.md`](docs/EDGE_CASE_REVIEW.md)
 
-> **First load may take ~50 s.** The app runs on Render's free tier, which sleeps after 15 idle minutes. Open `<LIVE_URL>/api/health` once to wake it; it returns `{"status":"ok"}` when ready.
+> **First load may take ~50 s.** The app runs on Render's free tier, which sleeps after 15 idle minutes. Open `https://easydocs-luvk.onrender.com/api/health` once to wake it; it returns `{"status":"ok"}` when ready.
 
 ## Demo login (mock authentication)
 
