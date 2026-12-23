@@ -35,6 +35,12 @@ Nearly all code and tests:
 ## How I verified
 - **Automated:** `pytest` with 68 tests. They include a 24-case role matrix (owner, editor, viewer and stranger against every document and sharing action), plus tests for version conflicts, XSS stripping, every import path and rejection, cookie tampering, and idempotent seeding. Also strict TypeScript and lint, and a production build.
 - **Edge cases:** every row of the spec's table is mapped to code and tests in [`docs/EDGE_CASE_REVIEW.md`](docs/EDGE_CASE_REVIEW.md).
-- **Manual:** the reviewer flows were run locally with all three users, including a two-tab concurrent-edit test (which surfaced the lock-out described above). <!-- TODO (author): add "and on the live URL" once you've run them there. -->
+- **Manual:** the reviewer flows were run locally with all three users, including a two-tab concurrent-edit test (which surfaced the lock-out described above).
+- **Scripted end-to-end:** the demo video was recorded by a Playwright script that drives the real app through the full flow: sign-in, create and format, refresh, import, share, all three roles, 404. That run found the Switch-user redirect bug.
+- **Live deployment:** smoke-checked on https://easydocs-luvk.onrender.com. Health (including the database), seeded users, `401` on protected endpoints, and deep links all work.
 
-<!-- TODO (author): add 2–3 lines in your own words: what you'd do differently, and one moment where you overrode the AI. Delete this comment. -->
+## Reflection
+- **Where I overrode the AI:** after I found the concurrent-edit lock-out, the AI recommended building an interim fix right away (keep the second editor's text and warn early, ~1 h). I chose not to. With the deadline close, I preferred a documented, deliberate cut over a half-finished collaboration feature. The same reasoning applied at the end, when I chose to submit rather than add export with an hour left.
+- **What I'd do differently:**
+  - **Test concurrency earlier.** I'd run a two-window editing test right after the editor phase, not at the end. It exposed the biggest UX gap, and finding it earlier would have left time for the interim conflict handling.
+  - **Test the frontend saving flow.** I'd add a few frontend tests for the save and session flow. Three of the bugs caught late were there, and only manual testing and the scripted run found them.
