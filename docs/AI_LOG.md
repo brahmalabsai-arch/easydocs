@@ -26,3 +26,8 @@ Running notes per phase: what AI generated / what was changed or rejected / how 
 - **Generated:** row-by-row review of §8 in `docs/EDGE_CASE_REVIEW.md` (27 rows → code location + test); fixes for the 3 gaps it found.
 - **Bugs fixed:** (1) "Switch user" from the editor logged out *before* the unmount flush, so the last ≤1.5 s of typing was PATCHed without a cookie (401) and lost → savers now register a `drain` and `flushAllSavers()` runs before logout; (2) "Save failed" never said why, so a permanent 413 looked retryable → error banner shows the server's `detail`; (3) no overall body limit → `limits.py` rejects oversized requests from `Content-Length` before parsing (import > 5 MB + 64 KB, JSON > 2 MB).
 - **Verified:** `pytest -q` → 68 passed (+2 body-limit tests); `ruff` clean; `oxlint` clean; `npm run build` green.
+
+## Phase 5 — Docs
+- **Generated:** `README.md` (live URL placeholder, cold-start note, demo login table, 5-minute walkthrough, what works, import types, local setup, env vars, tests, deployment, limitations, next steps with real-time co-editing via Yjs as planned future scope), `ARCHITECTURE.md` (~1 page), `AI_WORKFLOW.md` (from this log), `SUBMISSION.md`, `VIDEO_URL.txt` placeholder.
+- **Notable:** fact-checking the README's import table found that mammoth drops `.docx` underline by default → added `style_map="u => u"` + test assertion. Removed claims not yet verified (live-URL manual test, Neon-on-first-deploy, regions); fixed a GitHub heading anchor (en-dash is stripped).
+- **Verified:** `pytest -q` → 68 passed; relative links in the new docs point at files that exist.

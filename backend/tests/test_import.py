@@ -18,7 +18,8 @@ def make_docx() -> bytes:
     d.add_heading("Quarterly plan", level=1)
     p = d.add_paragraph("Ship the ")
     p.add_run("editor").bold = True
-    p.add_run(" by Friday.")
+    p.add_run(" by ")
+    p.add_run("Friday").underline = True
     buf = io.BytesIO()
     d.save(buf)
     return buf.getvalue()
@@ -76,6 +77,7 @@ def test_docx_import(client_for: ClientFactory) -> None:
     assert doc["title"] == "Quarterly Plan"
     assert "<h1>Quarterly plan</h1>" in doc["content_html"]
     assert "<strong>editor</strong>" in doc["content_html"]
+    assert "<u>Friday</u>" in doc["content_html"]
 
 
 @pytest.mark.parametrize(

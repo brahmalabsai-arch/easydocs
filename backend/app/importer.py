@@ -86,7 +86,8 @@ def docx_to_html(data: bytes) -> str:
     if not data.startswith(b"PK"):  # .docx is a zip container
         raise ImportRejected(422, "Couldn't read this .docx file")
     try:
-        return str(mammoth.convert_to_html(io.BytesIO(data)).value)
+        # mammoth drops underline by default ("u => u" keeps it; the editor supports <u>).
+        return str(mammoth.convert_to_html(io.BytesIO(data), style_map="u => u").value)
     except Exception as exc:  # mammoth raises a variety of zip/xml errors on bad input
         raise ImportRejected(422, "Couldn't read this .docx file") from exc
 
