@@ -25,6 +25,17 @@ type PendingPatch = { title?: string; content_html?: string }
 export const AUTOSAVE_DELAY_MS = 1500
 const STOPPED: ReadonlySet<SaveStatus> = new Set(['conflict', 'forbidden', 'gone'])
 
+// Every mounted saver registers a "drain" so actions that end the session
+// (Switch user / sign out) can save pending edits *before* the cookie is cleared.
+const drains = new Set<() => Promise<void>>()
+
+/** Wait until every open document has saved (or given up). Bounded to ~5 s. */
+export async function flushAllSavers(): Promise<void> {
+  await Promise.all([...drains].map((drain) => drain()))
+}
+
+const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms))
+
 export interface DocSaver {
   status: SaveStatus
   errorMessage: string | null
@@ -103,6 +114,26 @@ export function useDocSaver(docId: number, initialVersion: number): DocSaver {
   )
 
   const saveNow = useCallback(() => void flush(), [flush])
+
+  useEffect(() => {
+    const drain = async () => {
+      for (let i = 0; i < 50; i++) {
+        if (stoppedRef.current) return
+        if (inFlightRef.current) {
+          await sleep(100)
+        } else if (hasPending()) {
+          await flush()
+          if (hasPending()) return // that attempt failed; don't hammer a dead server
+        } else {
+          return
+        }
+      }
+    }
+    drains.add(drain)
+    return () => {
+      drains.delete(drain)
+    }
+  }, [flush])
 
   // Warn before closing the tab with unsaved work.
   useEffect(() => {

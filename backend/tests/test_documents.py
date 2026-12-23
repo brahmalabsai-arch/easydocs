@@ -115,3 +115,12 @@ def test_seed_is_idempotent(client_for: ClientFactory, db: Session) -> None:
     bob = client_for("bob").get("/api/documents").json()
     assert [d["title"] for d in bob["owned"]] == ["Bob's meeting notes"]
     assert [d["title"] for d in bob["shared"]] == ["Welcome to EasyDocs"]
+
+
+def test_oversized_json_body_rejected(client_for: ClientFactory) -> None:
+    alice = client_for("alice")
+    doc_id = alice.post("/api/documents").json()["id"]
+    huge = "<p>" + "a" * (3 * 1024 * 1024) + "</p>"
+    res = alice.patch(f"/api/documents/{doc_id}", json={"version": 1, "content_html": huge})
+    assert res.status_code == 413
+    assert res.json() == {"detail": "Request is too large"}

@@ -207,7 +207,13 @@ function DocEditor({ doc }: { doc: Doc }) {
         </div>
       </header>
 
-      <Banners readOnly={readOnly} status={saver.status} ownerName={doc.owner.name} />
+      <Banners
+        readOnly={readOnly}
+        status={saver.status}
+        errorMessage={saver.errorMessage}
+        onRetry={saver.saveNow}
+        ownerName={doc.owner.name}
+      />
 
       {doc.my_role === 'owner' && user && (
         <ShareDialog
@@ -228,7 +234,36 @@ function DocEditor({ doc }: { doc: Doc }) {
   )
 }
 
-function Banners({ readOnly, status, ownerName }: { readOnly: boolean; status: string; ownerName: string }) {
+function Banners({
+  readOnly,
+  status,
+  errorMessage,
+  onRetry,
+  ownerName,
+}: {
+  readOnly: boolean
+  status: string
+  errorMessage: string | null
+  onRetry: () => void
+  ownerName: string
+}) {
+  if (status === 'error')
+    return (
+      <Banner
+        tone="error"
+        action={
+          <button
+            type="button"
+            onClick={onRetry}
+            className="rounded-md bg-white px-3 py-1 font-medium ring-1 ring-rose-300 hover:bg-rose-100"
+          >
+            Retry
+          </button>
+        }
+      >
+        Your latest changes aren't saved yet{errorMessage ? `: ${errorMessage}` : '.'} They're kept in the editor.
+      </Banner>
+    )
   if (status === 'conflict')
     return (
       <Banner tone="error" action={<ReloadButton />}>

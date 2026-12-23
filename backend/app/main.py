@@ -12,6 +12,7 @@ from sqlmodel import Session
 from app.config import get_settings
 from app.db import create_db_and_tables, engine, get_session
 from app.errors import install_error_handlers
+from app.limits import install_body_limit
 from app.routers import auth, documents, imports, shares, users
 from app.seed import seed
 
@@ -65,6 +66,7 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
     install_error_handlers(app)
+    install_body_limit(app)
 
     @app.get("/api/health", tags=["health"])
     def health(session: Session = Depends(get_session)) -> dict[str, str]:

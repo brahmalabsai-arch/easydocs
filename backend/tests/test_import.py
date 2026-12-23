@@ -121,3 +121,9 @@ def test_import_requires_auth(client_for: ClientFactory) -> None:
 )
 def test_title_from_filename(filename: str, title: str) -> None:
     assert title_from_filename(filename) == title
+
+
+def test_huge_upload_rejected_before_parsing(client_for: ClientFactory) -> None:
+    res = upload(client_for("alice"), "huge.txt", b"a" * (7 * 1024 * 1024))
+    assert res.status_code == 413
+    assert res.json() == {"detail": "File is too large (max 5 MB)"}

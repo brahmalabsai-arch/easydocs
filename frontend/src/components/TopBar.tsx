@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../hooks/useAuth'
+import { flushAllSavers } from '../hooks/useDocSaver'
 
 export function Logo() {
   return (
@@ -22,6 +23,7 @@ export function UserMenu() {
   if (!user) return null
 
   const switchUser = async () => {
+    await flushAllSavers() // save open edits while the session cookie is still valid
     await logout()
     navigate('/login')
   }
