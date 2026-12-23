@@ -8,8 +8,10 @@ import { api, ApiError } from '../api/client'
 import type { Doc } from '../api/types'
 import RoleBadge from '../components/RoleBadge'
 import SaveStatus from '../components/SaveStatus'
+import ShareDialog from '../components/ShareDialog'
 import Toolbar from '../components/Toolbar'
 import { UserMenu } from '../components/TopBar'
+import { useAuth } from '../hooks/useAuth'
 import { useDocSaver } from '../hooks/useDocSaver'
 import NotFoundPage from './NotFoundPage'
 
@@ -71,6 +73,8 @@ export default function EditorPage() {
 }
 
 function DocEditor({ doc }: { doc: Doc }) {
+  const { user } = useAuth()
+  const [shareOpen, setShareOpen] = useState(false)
   const readOnly = doc.my_role === 'viewer'
   const saver = useDocSaver(doc.id, doc.version)
   const stopped = saver.status === 'conflict' || saver.status === 'forbidden' || saver.status === 'gone'
@@ -183,6 +187,19 @@ function DocEditor({ doc }: { doc: Doc }) {
             </div>
           </div>
           <SaveStatus status={saver.status} readOnly={readOnly} onRetry={saver.saveNow} />
+          {doc.my_role === 'owner' && (
+            <button
+              type="button"
+              onClick={() => setShareOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                <rect x="5" y="11" width="14" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+              </svg>
+              Share
+            </button>
+          )}
           <UserMenu />
         </div>
         <div className="flex justify-center px-3 py-2">
@@ -191,6 +208,16 @@ function DocEditor({ doc }: { doc: Doc }) {
       </header>
 
       <Banners readOnly={readOnly} status={saver.status} ownerName={doc.owner.name} />
+
+      {doc.my_role === 'owner' && user && (
+        <ShareDialog
+          open={shareOpen}
+          onClose={() => setShareOpen(false)}
+          docId={doc.id}
+          docTitle={title}
+          owner={user}
+        />
+      )}
 
       <main className="flex-1 px-2 py-6 sm:px-4 sm:py-8">
         <div className="mx-auto min-h-[1056px] max-w-[816px] bg-white px-6 py-10 shadow-sm ring-1 ring-slate-200 sm:px-[72px] sm:py-[72px]">

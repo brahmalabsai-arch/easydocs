@@ -31,13 +31,15 @@ function isErrorBody(value: unknown): value is ErrorBody {
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const isForm = body instanceof FormData
   let res: Response
   try {
     res = await fetch(path, {
       method,
       credentials: 'same-origin',
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      // FormData sets its own multipart boundary header.
+      headers: body === undefined || isForm ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     })
   } catch {
     throw new ApiError(0, "Can't reach the server. Check your connection and try again.")
@@ -75,6 +77,11 @@ export const api = {
   getDoc: (id: number) => request<Doc>('GET', `/api/documents/${id}`),
   patchDoc: (id: number, patch: DocPatch) => request<Doc>('PATCH', `/api/documents/${id}`, patch),
   deleteDoc: (id: number) => request<void>('DELETE', `/api/documents/${id}`),
+  importFile: (file: File) => {
+    const form = new FormData()
+    form.append('file', file)
+    return request<Doc>('POST', '/api/documents/import', form)
+  },
 
   // shares (owner only)
   listShares: (id: number) => request<Share[]>('GET', `/api/documents/${id}/shares`),

@@ -12,7 +12,7 @@ from sqlmodel import Session
 from app.config import get_settings
 from app.db import create_db_and_tables, engine, get_session
 from app.errors import install_error_handlers
-from app.routers import auth, documents, shares, users
+from app.routers import auth, documents, imports, shares, users
 from app.seed import seed
 
 log = logging.getLogger("uvicorn.error")
@@ -71,7 +71,7 @@ def create_app() -> FastAPI:
         session.connection().execute(text("SELECT 1"))
         return {"status": "ok"}
 
-    for r in (auth.router, users.router, documents.router, shares.router):
+    for r in (auth.router, users.router, imports.router, documents.router, shares.router):
         app.include_router(r)
 
     # Must be registered last so /api routes win.

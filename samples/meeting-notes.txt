@@ -1,0 +1,10 @@
+Weekly sync - notes
+
+Attendees: Alice, Bob, Carol
+Location: Room 4 / video call
+
+Decisions:
+- Ship the import feature this week
+- Carol reviews the sharing flow
+
+Next meeting is on Monday. <This angle-bracket text should appear as plain text, not HTML.>
