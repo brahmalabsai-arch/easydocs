@@ -18,10 +18,11 @@ function Spinner() {
 }
 
 function RequireAuth({ children }: { children: ReactNode }) {
-  const { user, loading } = useAuth()
+  const { user, loading, signedOut } = useAuth()
   const location = useLocation()
   if (loading) return <Spinner />
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  // Remember the page only for "opened a link while signed out", not for an explicit sign-out.
+  if (!user) return <Navigate to="/login" replace state={signedOut ? null : { from: location.pathname }} />
   return <Suspense fallback={<Spinner />}>{children}</Suspense>
 }
 

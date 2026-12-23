@@ -31,3 +31,8 @@ Running notes per phase: what AI generated / what was changed or rejected / how 
 - **Generated:** `README.md` (live URL placeholder, cold-start note, demo login table, 5-minute walkthrough, what works, import types, local setup, env vars, tests, deployment, limitations, next steps with real-time co-editing via Yjs as planned future scope), `ARCHITECTURE.md` (~1 page), `AI_WORKFLOW.md` (from this log), `SUBMISSION.md`, `VIDEO_URL.txt` placeholder.
 - **Notable:** fact-checking the README's import table found that mammoth drops `.docx` underline by default → added `style_map="u => u"` + test assertion. Removed claims not yet verified (live-URL manual test, Neon-on-first-deploy, regions); fixed a GitHub heading anchor (en-dash is stripped).
 - **Verified:** `pytest -q` → 68 passed; relative links in the new docs point at files that exist.
+
+## Phase 6 — Demo video
+- **Generated:** a Playwright script (kept local in gitignored `demo-video/`) that drives the real app against a fresh local DB and records a captioned 3:08 walkthrough (+ summary slides), converted to MP4.
+- **Bug found by the scripted run:** an explicit sign-out stored the current page as "return here after login", so the next user landed on the previous user's document (or a 404). Fixed: `signedOut` flag in auth context; the return path is kept only for signed-out deep links.
+- **Verified:** `oxlint` clean, `npm run build` green; video frames reviewed to confirm each caption matches what is on screen.

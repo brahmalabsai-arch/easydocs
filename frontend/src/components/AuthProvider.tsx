@@ -7,6 +7,7 @@ import { AuthContext } from '../hooks/useAuth'
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
+  const [signedOut, setSignedOut] = useState(false)
 
   useEffect(() => {
     setUnauthorizedHandler(() => setUser(null))
@@ -23,6 +24,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (userId: number) => {
     const u = await api.login(userId)
+    setSignedOut(false)
     setUser(u)
     return u
   }, [])
@@ -31,10 +33,14 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await api.logout()
     } finally {
+      setSignedOut(true)
       setUser(null)
     }
   }, [])
 
-  const value = useMemo(() => ({ user, loading, login, logout }), [user, loading, login, logout])
+  const value = useMemo(
+    () => ({ user, loading, signedOut, login, logout }),
+    [user, loading, signedOut, login, logout],
+  )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

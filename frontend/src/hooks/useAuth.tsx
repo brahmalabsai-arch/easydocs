@@ -4,6 +4,8 @@ import type { User } from '../api/types'
 export interface AuthState {
   user: User | null
   loading: boolean
+  /** True after an explicit sign-out: don't send the next user back to the previous user's page. */
+  signedOut: boolean
   login: (userId: number) => Promise<User>
   logout: () => Promise<void>
 }

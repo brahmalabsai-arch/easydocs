@@ -28,6 +28,7 @@ Nearly all code and tests:
 | `.docx` underline was silently dropped (mammoth's default) | Checking a claim while writing the README |
 | "Switch user" from the editor logged out *before* the final autosave ran, losing the last seconds of typing | Phase 4 edge-case review |
 | "Save failed" didn't say why, so a permanently too-large document looked retryable | Phase 4 edge-case review |
+| After "Switch user" from inside a document, the next user was sent back to the *previous* user's document instead of their own list | Scripted browser run while recording the demo |
 | Hook code that worked but broke React rules: self-referencing callback, a ref written during render, state set synchronously in an effect | Linter (`oxlint`) |
 | Synchronous database work inside an `async` upload route, which would block the server | Code review during Phase 3 |
 
